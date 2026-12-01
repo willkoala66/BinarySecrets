@@ -9,6 +9,8 @@ from db import get_db
 
 from werkzeug.security import check_password_hash
 
+from . import csv
+
 bp = flask.Blueprint("webapp", __name__, url_prefix="/app")
 
 UPLOAD_FOLDER_PFP=os.path.join('', 'uploads/pfps')
@@ -85,7 +87,15 @@ def webappmain():
     db = get_db()
     userinfo = db.execute(f"SELECT * FROM user WHERE userid = {userid}").fetchall()
     chats = userinfo[0]['chats']
-    
-    
+    chatids = csv.CSVParser.parse_str(chats)
+    chatsinfo = []
+    for i in chatids:
+        chatinfo = db.execute(f"SELECT * FROM chats WHERE chatid = {i}")
+        for x in csv.CSVParser.parse_str(chatinfo[0]["users"]):
+            if userid == x:
+                chatsinfo.append(chatinfo)
+                break
+            else:
+                raise ValueError
     
     return flask.render_template('app/main.html')
